@@ -1,10 +1,17 @@
 #!/bin/bash
 
-NEED_SETUID="/usr/sbin/useradd /usr/sbin/groupadd /usr/sbin/usermod /usr/bin/su /usr/bin/gpasswd /usr/bin/newgrp"
+NEED_SETUID="/usr/bin/su /usr/bin/newgrp /usr/bin/gpasswd"
+
+NO_SETUID="/usr/sbin/useradd /usr/sbin/groupadd /usr/sbin/usermod"
 
 for i in $NEED_SETUID
 do
     chmod u+s "$i"
+done
+
+for i in $NO_SETUID
+do
+    chmod u-s "$i"
 done
 
 if [ -e /challenge/.path ]; then
