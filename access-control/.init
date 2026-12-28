@@ -1,11 +1,31 @@
 #!/bin/bash
 
-NEED_SETUID="/usr/sbin/useradd /usr/sbin/groupadd /usr/sbin/usermod /usr/bin/su /usr/bin/gpasswd /usr/bin/newgrp"
+NEED_SETUID="/usr/bin/su /usr/bin/gpasswd /usr/bin/newgrp"
+NO_SETUID="/usr/sbin/useradd /usr/sbin/groupadd /usr/sbin/usermod"
 
-for i in $NEED_SETUID
-do
-    chmod u+s "$i"
-done
+altered() {
+    dpkg --verify util-linux login passwd | grep -E ' /(usr/)?bin/(su|gpasswd|newgrp)$'
+}
+
+STATUS="clean"
+if altered; then
+    STATUS="repaired from disk"
+    for i in $NEED_SETUID
+    do
+        COPY="$(mktemp)"
+        dd if="$i" of="$COPY" iflag=direct bs=4096 status=none && cat "$COPY" > "$i"
+        rm -f "$COPY"
+    done
+fi
+
+chmod u-s $NO_SETUID
+chmod u+s $NEED_SETUID
+
+if altered; then
+    chmod u-s $NEED_SETUID
+    echo "setuid binary does not match its package checksum" >&2
+    exit 1
+fi
 
 if [ -e /challenge/.path ]; then
     mkdir -p /challenge/bin
