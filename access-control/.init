@@ -26,7 +26,6 @@ if altered; then
     echo "setuid binary does not match its package checksum" >&2
     exit 1
 fi
-echo "su check: $STATUS" | tee /challenge/.su-status
 
 if [ -e /challenge/.path ]; then
     mkdir -p /challenge/bin
